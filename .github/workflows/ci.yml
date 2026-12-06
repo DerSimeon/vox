@@ -22,6 +22,9 @@ jobs:
             21
             25
       - uses: gradle/actions/setup-gradle@v4
+      # webrtc-java's native library (web bridge tests) links against libpulse
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libpulse0
       - run: ./gradlew -p engine check --no-daemon
       - uses: actions/upload-artifact@v4
         if: always()

@@ -25,6 +25,8 @@ jobs:
             21
             25
       - uses: gradle/actions/setup-gradle@v4
+      # webrtc-java's native library (web bridge tests) links against libpulse
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libpulse0
       - run: ./gradlew -p engine check --no-daemon
       - run: cd mod && ./gradlew buildAll --no-daemon
       - run: cd paper && ./gradlew buildAll --no-daemon
