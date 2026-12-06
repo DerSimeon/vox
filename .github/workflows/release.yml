@@ -39,6 +39,7 @@ jobs:
           mkdir -p dist
           cp mod/build/libs/*/*.jar dist/
           cp paper/versions/*/build/libs/vox-paper-*.jar dist/
+          rm -f dist/*-dev.jar  # unshaded build jars, they do not run on a server
           ls -la dist
       - uses: softprops/action-gh-release@v2
         with:
