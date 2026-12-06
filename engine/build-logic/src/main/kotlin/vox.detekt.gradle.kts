@@ -55,7 +55,8 @@ val detekt by tasks.registering(JavaExec::class) {
             "--config", detektConfigFile.absolutePath,
             "--build-upon-default-config",
             "--input", sourceDirs.joinToString(",") { it.absolutePath },
-            "--plugins", detektPlugins.asPath,
+            // detekt splits plugin paths on "," or ";", never ":" (the Linux path separator asPath would use)
+            "--plugins", detektPlugins.files.joinToString(",") { it.absolutePath },
             "--jvm-target", "21",
             "--report", "html:${reports.resolve("detekt.html").absolutePath}",
             "--report", "sarif:${reports.resolve("detekt.sarif").absolutePath}",
