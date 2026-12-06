@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory
 /** Loader-independent entry: called from the Fabric and NeoForge initialisers. */
 object VoxMod {
     const val MOD_ID = "vox"
-    const val VERSION: String = /*$ mod_version {*/ "0.1.0" /*$}*/
+    const val VERSION: String = /*$ mod_version {*/ "0.1.1" /*$}*/
     const val MINECRAFT: String = /*$ minecraft {*/ "26.2" /*$}*/
 
     val logger: Logger = LoggerFactory.getLogger(MOD_ID)

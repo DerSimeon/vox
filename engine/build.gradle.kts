@@ -7,7 +7,7 @@ plugins {
 
 group = "lol.simeon.vox"
 // Release version comes from the publish tag (v1.2.3 -> 1.2.3); the Central Portal rejects SNAPSHOTs.
-version = providers.gradleProperty("vox.version").orElse("0.1.0").get()
+version = providers.gradleProperty("vox.version").orElse("0.1.1").get()
 
 allprojects {
     group = "lol.simeon.vox"

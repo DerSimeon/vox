@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "lol.simeon.vox"
-version = "0.1.0"
+version = "0.1.1"
 
 // detekt (from vox.detekt) scans the shared sources under paper/src once; version projects add only tiny bridges.
 
