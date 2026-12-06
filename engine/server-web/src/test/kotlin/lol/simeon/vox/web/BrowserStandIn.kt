@@ -17,6 +17,8 @@ import dev.onvoid.webrtc.RTCPeerConnection
 import dev.onvoid.webrtc.RTCSdpType
 import dev.onvoid.webrtc.RTCSessionDescription
 import dev.onvoid.webrtc.SetSessionDescriptionObserver
+import dev.onvoid.webrtc.media.audio.AudioDeviceModule
+import dev.onvoid.webrtc.media.audio.AudioLayer
 import lol.simeon.vox.core.protocol.ControlCodec
 import lol.simeon.vox.core.protocol.ControlMessage
 import java.net.URI
@@ -34,7 +36,9 @@ import java.util.concurrent.TimeUnit
  * SDP/ICE over the WebSocket, open the "vox" DataChannel, and talk Vox datagrams over it.
  */
 class BrowserStandIn(private val wsUrl: String) : AutoCloseable {
-    private val factory = PeerConnectionFactory()
+    // Dummy audio device, like WebBridge: CI runners and servers have no sound system.
+    private val audioDevices = AudioDeviceModule(AudioLayer.kDummyAudio)
+    private val factory = PeerConnectionFactory(audioDevices)
     val signaling = LinkedBlockingQueue<JsonObject>()
     val control = LinkedBlockingQueue<ControlMessage>()
     val datagrams = LinkedBlockingQueue<ByteArray>()
@@ -170,5 +174,6 @@ class BrowserStandIn(private val wsUrl: String) : AutoCloseable {
         runCatching { pc?.close() }
         runCatching { ws.sendClose(WebSocket.NORMAL_CLOSURE, "bye").get(2, TimeUnit.SECONDS) }
         factory.dispose()
+        audioDevices.dispose()
     }
 }
