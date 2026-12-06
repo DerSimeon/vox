@@ -1,0 +1,12 @@
+### IDEA ###
+.idea
+
+### GRADLE ###
+build/
+**/build/*
+.gradle
+
+### Project ###
+.idea/
+*.log
+run/

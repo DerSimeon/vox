@@ -1,0 +1,33 @@
+name: Vox
+version: "${version}"
+main: lol.simeon.vox.paper.VoxPlugin
+api-version: "1.21"
+folia-supported: true
+description: Proximity voice chat server (players need the Vox client mod). Groups, channels, block dampening, moderation.
+authors: [Simeon]
+website: https://github.com/dersimeon/vox
+permissions:
+  vox.admin:
+    description: Full Vox administration (mute, spectate, occlusion editing, web access)
+    default: op
+    children:
+      vox.admin.spectate: true
+      vox.admin.mute: true
+      vox.admin.occlusion: true
+      vox.global: true
+      vox.web: true
+      vox.bypass.mute: true
+  vox.talk:
+    default: true
+  vox.whisper:
+    default: true
+  vox.group.create:
+    default: true
+  vox.group.join:
+    default: true
+  vox.global:
+    description: Broadcast to everyone
+    default: op
+  vox.web:
+    description: May open a web voice session
+    default: op

@@ -1,0 +1,29 @@
+[versions]
+kotlin = "2.4.10"
+coroutines = "1.11.0"
+opus4j = "2.1.3"
+concentus = "1.0.2"
+netty = "4.1.138.Final"
+gson = "2.13.2"
+webrtc = "0.16.0"
+junit = "5.13.4"
+polyglot = "1.1.0"
+detekt = "1.23.8"
+
+[libraries]
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+opus4j = { module = "de.maxhenkel.opus4j:opus4j", version.ref = "opus4j" }
+concentus = { module = "io.github.jaredmdobson:concentus", version.ref = "concentus" }
+netty-all = { module = "io.netty:netty-all", version.ref = "netty" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+webrtc-java = { module = "dev.onvoid.webrtc:webrtc-java", version.ref = "webrtc" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+detekt-api = { module = "io.gitlab.arturbosch.detekt:detekt-api", version.ref = "detekt" }
+detekt-test = { module = "io.gitlab.arturbosch.detekt:detekt-test", version.ref = "detekt" }
+detekt-cli = { module = "io.gitlab.arturbosch.detekt:detekt-cli", version.ref = "detekt" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+maven-publish = { id = "com.vanniktech.maven.publish", version = "0.30.0" }

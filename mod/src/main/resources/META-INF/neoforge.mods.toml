@@ -1,0 +1,27 @@
+license = "MIT"
+issueTrackerURL = "https://github.com/dersimeon/vox/issues"
+modLoader = "javafml"
+loaderVersion = "[1,)"
+
+[[mods]]
+modId = "${id}"
+displayName = "${name}"
+version = "${version}"
+authors = "Simeon"
+displayURL = "https://github.com/dersimeon/vox"
+logoFile = "assets/vox/icon.png"
+description = "Proximity voice chat with groups, channels, block dampening and a web admin bridge."
+
+[[dependencies.${id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "architectury"
+type = "required"
+versionRange = "[1,)"
+ordering = "AFTER"
+side = "BOTH"

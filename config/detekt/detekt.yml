@@ -1,0 +1,79 @@
+# Vox detekt configuration. Layered on top of detekt's defaults (buildUponDefaultConfig = true).
+# Project rule set "vox" lives in engine/detekt-rules.
+
+build:
+  maxIssues: 0
+
+vox:
+  OneClassPerFile:
+    active: true
+
+naming:
+  MatchingDeclarationName:
+    active: true
+    mustBeFirst: true
+  FunctionNaming:
+    ignoreAnnotated: ['Test']
+  FunctionMinLength:
+    active: false
+  VariableMinLength:
+    active: false
+  ConstructorParameterNaming:
+    active: true
+
+style:
+  MaxLineLength:
+    maxLineLength: 140
+    excludeCommentStatements: true
+  MagicNumber:
+    active: false
+  ReturnCount:
+    active: false
+  WildcardImport:
+    active: true
+    excludeImports: ['java.util.*', 'kotlinx.android.synthetic.*']
+  UnusedPrivateMember:
+    active: true
+  ForbiddenComment:
+    active: false
+  ThrowsCount:
+    active: false
+  LoopWithTooManyJumpStatements:
+    active: false
+  UnnecessaryAbstractClass:
+    active: false
+  DestructuringDeclarationWithTooManyEntries:
+    active: false
+
+complexity:
+  LongParameterList:
+    functionThreshold: 8
+    constructorThreshold: 10
+    ignoreDefaultParameters: true
+  TooManyFunctions:
+    active: false
+  CyclomaticComplexMethod:
+    threshold: 20
+    ignoreSimpleWhenEntries: true
+  LongMethod:
+    threshold: 80
+  NestedBlockDepth:
+    threshold: 5
+  ComplexCondition:
+    threshold: 5
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: false
+  SwallowedException:
+    active: false
+  InstanceOfCheckForException:
+    active: false
+
+performance:
+  SpreadOperator:
+    active: false
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: false

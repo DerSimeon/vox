@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "Proximity voice chat with groups, channels, block dampening and a web admin bridge.",
+  "authors": ["Simeon"],
+  "contact": {
+    "homepage": "https://github.com/dersimeon/vox",
+    "sources": "https://github.com/dersimeon/vox",
+    "issues": "https://github.com/dersimeon/vox/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/vox/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["lol.simeon.vox.mod.VoxFabric"],
+    "client": ["lol.simeon.vox.mod.VoxFabricClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17",
+    "fabric-api": "*",
+    "architectury": "*",
+    "minecraft": "${minecraft}"
+  }
+}
