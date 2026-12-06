@@ -1,6 +1,8 @@
 package lol.simeon.vox.web
 
 import dev.onvoid.webrtc.PeerConnectionFactory
+import dev.onvoid.webrtc.media.audio.AudioDeviceModule
+import dev.onvoid.webrtc.media.audio.AudioLayer
 import io.netty.bootstrap.ServerBootstrap
 import io.netty.channel.Channel
 import io.netty.channel.ChannelInitializer
@@ -32,6 +34,7 @@ class WebBridge : WebBridgeApi {
     private var workers: EventLoopGroup? = null
     private var channel: Channel? = null
     private var factory: PeerConnectionFactory? = null
+    private var audioDevices: AudioDeviceModule? = null
     private var config = WebBridgeConfig()
     internal val sessions = ConcurrentHashMap<Int, WebSession>()
     private val sessionIds = AtomicInteger()
@@ -50,7 +53,11 @@ class WebBridge : WebBridgeApi {
     override fun start(server: VoiceServer, config: WebBridgeConfig, tokens: WebTokenStore) {
         this.config = config
         val ssl: SslContext? = TlsSupport.fromConfig(config)
-        val factory = PeerConnectionFactory()
+        // Dummy audio device: the bridge only uses DataChannels. The platform module opens PulseAudio/ALSA on
+        // Linux and aborts the whole JVM (SIGABRT) on a headless server where neither is available.
+        val audioDevices = AudioDeviceModule(AudioLayer.kDummyAudio)
+        this.audioDevices = audioDevices
+        val factory = PeerConnectionFactory(audioDevices)
         this.factory = factory
         val boss = NioEventLoopGroup(1, daemonThreads("vox-web-boss"))
         val workers = NioEventLoopGroup(2, daemonThreads("vox-web-worker"))
@@ -89,5 +96,7 @@ class WebBridge : WebBridgeApi {
         boss = null
         factory?.dispose()
         factory = null
+        audioDevices?.dispose()
+        audioDevices = null
     }
 }

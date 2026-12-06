@@ -29,7 +29,8 @@ Fabric Language Kotlin / Kotlin for Forge.
 * Moderation: server mutes, per-pair volumes, admin spectate, events + `VoxApi` for addons (recording, custom
   audio sources such as radios).
 * Web bridge: `/vox web` hands out a one-time link; a browser can listen through any player, stand at a virtual
-  position or broadcast — WebRTC DataChannel carrying the same encrypted packet protocol.
+  position or broadcast — WebRTC DataChannel carrying the same encrypted packet protocol. Linux servers need the
+  PulseAudio client library installed (`apt install libpulse0`); no sound server has to run.
 * Everything on the wire is AES-128-GCM sealed with a per-session key exchanged over the game connection.
 
 Docs: [protocol](docs/protocol.md), [web signaling](docs/signaling.md), [testing](docs/testing.md).
