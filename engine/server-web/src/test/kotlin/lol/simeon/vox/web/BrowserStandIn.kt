@@ -79,12 +79,12 @@ class BrowserStandIn(private val wsUrl: String) : AutoCloseable {
     }
 
     fun auth(token: String): JsonObject {
-        ws.sendText("""{"type":"auth","token":"$token"}""", true).join()
+        send { ws.sendText("""{"type":"auth","token":"$token"}""", true) }
         return awaitSignal("welcome", "error")
     }
 
     fun sendControl(message: ControlMessage) {
-        ws.sendBinary(ByteBuffer.wrap(ControlCodec.encode(message)), true).join()
+        send { ws.sendBinary(ByteBuffer.wrap(ControlCodec.encode(message)), true) }
     }
 
     /** Full WebRTC handshake; returns when the DataChannel is open. */
@@ -99,7 +99,7 @@ class BrowserStandIn(private val wsUrl: String) : AutoCloseable {
                         addProperty("sdpMid", candidate.sdpMid)
                         addProperty("sdpMLineIndex", candidate.sdpMLineIndex)
                     }
-                    ws.sendText(json.toString(), true)
+                    send { ws.sendText(json.toString(), true) }
                 }
             },
         )
@@ -124,7 +124,7 @@ class BrowserStandIn(private val wsUrl: String) : AutoCloseable {
         })
         val local = offer.get(5, TimeUnit.SECONDS)
         setDescription { peer.setLocalDescription(local, it) }
-        ws.sendText(JsonObject().apply { addProperty("type", "offer"); addProperty("sdp", local.sdp) }.toString(), true).join()
+        send { ws.sendText(JsonObject().apply { addProperty("type", "offer"); addProperty("sdp", local.sdp) }.toString(), true) }
 
         // Answer + trickle ICE from the server until the channel opens.
         val deadline = System.currentTimeMillis() + timeoutS * 1000
@@ -167,6 +167,15 @@ class BrowserStandIn(private val wsUrl: String) : AutoCloseable {
             override fun onFailure(error: String) { done.completeExceptionally(IllegalStateException(error)) }
         })
         done.get(5, TimeUnit.SECONDS)
+    }
+
+    /**
+     * The JDK WebSocket allows one send in flight; a second throws "Send pending". ICE candidates arrive on
+     * WebRTC threads while the test thread sends the offer, so every send goes through here.
+     */
+    @Synchronized
+    private fun send(op: () -> CompletableFuture<WebSocket>) {
+        op().join()
     }
 
     override fun close() {
