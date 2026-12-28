@@ -29,13 +29,18 @@ internal class ControlHandler(private val server: VoiceServer) {
             is ControlMessage.ChannelLeave -> onChannelLeave(id, message.channel)
             is ControlMessage.ChannelSelect -> onChannelSelect(id, message.channel)
             is ControlMessage.SetLocalVolume -> server.volumes[id, message.speaker] = message.gain
+            is ControlMessage.CallStart -> server.calls.start(id, message.target)
+            ControlMessage.CallAccept -> server.calls.accept(id)
+            ControlMessage.CallEnd -> server.calls.end(id)
+            is ControlMessage.CallAvatar -> server.calls.relayAvatar(id, message)
             is ControlMessage.WebSpectate -> onWebSpectate(id, message)
             is ControlMessage.WebVirtualPosition -> onWebVirtualPosition(id, message)
             is ControlMessage.WebBroadcast -> onWebBroadcast(id, message.enabled)
             // server -> client messages are ignored if a client echoes them
             is ControlMessage.ServerInfo, is ControlMessage.ParticipantInfo, is ControlMessage.ParticipantRemoved,
             is ControlMessage.GroupState, is ControlMessage.GroupRemoved, is ControlMessage.SelfState,
-            is ControlMessage.ChannelList, is ControlMessage.CategoryList, is ControlMessage.Notice, is ControlMessage.Disconnect -> Unit
+            is ControlMessage.ChannelList, is ControlMessage.CategoryList, is ControlMessage.CallState,
+            is ControlMessage.Notice, is ControlMessage.Disconnect -> Unit
         }
     }
 
@@ -45,6 +50,7 @@ internal class ControlHandler(private val server: VoiceServer) {
             server.sendControl(id, ControlMessage.Disconnect(reason))
             return
         }
+        server.calls.end(id) // a client that starts over has forgotten its call
         val info = server.openSession(id)
         server.sendControl(id, info)
         // Full state for the newcomer.

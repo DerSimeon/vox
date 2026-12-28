@@ -33,6 +33,8 @@ The body of every control payload is exactly one message: `id (u8)` followed by 
 | 8 | Notice | `level u8` (0 info, 1 warn, 2 error), `text str` |
 | 9 | Disconnect | `reason str` |
 | 10 | CategoryList | `u16 count`, then per category `id u8`, `name str` (stable key), `displayName str`. Sent after ChannelList on connect and again when an addon registers a category |
+| 11 | CallState | `phase u8` (0 idle, 1 outgoing, 2 incoming, 3 active), `peer i32?`. Only ever sent to the two people in the call |
+| 12 | CallAvatar | `headYaw f32`, `pitch f32`, `walkSpeed f32`, `crouching bool`, `skyColor i32`, `fogColor i32` (RGB), `equipment list<str>` (up to 6 item ids: head, chest, legs, feet, main hand, off hand; empty = nothing). Sent by a client in an active call about 10 times per second and relayed unchanged to the peer |
 
 ### Client to server
 
@@ -46,6 +48,9 @@ The body of every control payload is exactly one message: `id (u8)` followed by 
 | 37 | ChannelLeave | `channel str` |
 | 38 | SetLocalVolume | `speaker i32`, `gain f32` |
 | 39 | ChannelSelect | `channel str?` (target of frames flagged CHANNEL) |
+| 40 | CallStart | `target i32` |
+| 41 | CallAccept | – |
+| 42 | CallEnd | – (hang up, cancel or decline) |
 | 64 | WebSpectate | `target uuid?` (null = stop) |
 | 65 | WebVirtualPosition | `world str`, `x f64`, `y f64`, `z f64` |
 | 66 | WebBroadcast | `enabled bool` |

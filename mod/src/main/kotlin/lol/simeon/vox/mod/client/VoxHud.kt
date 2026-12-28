@@ -3,6 +3,7 @@ package lol.simeon.vox.mod.client
 import lol.simeon.vox.client.ConnectionState
 import lol.simeon.vox.client.TalkTarget
 import lol.simeon.vox.client.VoiceClient
+import lol.simeon.vox.mod.client.call.CallWindow
 import lol.simeon.vox.mod.client.ui.Painter
 import lol.simeon.vox.mod.client.ui.PixelIcons
 import lol.simeon.vox.mod.client.ui.VoxBrand
@@ -29,7 +30,6 @@ object VoxHud {
 
     fun render(graphics: Graphics) {
         val cfg = VoxClientHost.config
-        if (!cfg.showHud) return
         val mc = Minecraft.getInstance()
         if (mc.player == null) return
         //? if >=26.1 {
@@ -38,6 +38,9 @@ object VoxHud {
         /*if (mc.options.hideGui) return
         *///?}
         val p = Painter(graphics)
+        // Not part of the optional overlay: a call must be visible to be answered.
+        CallWindow.render(p, graphics.guiWidth(), graphics.guiHeight())
+        if (!cfg.showHud) return
         val client = VoxClientHost.client
         var y = MARGIN
 

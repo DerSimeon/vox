@@ -9,7 +9,7 @@ import lol.simeon.vox.core.protocol.VoicePacket
  * Decides who hears a voice frame and how loud. Pure function over immutable inputs so it can be
  * unit-tested without any network or game: (speaker, frame, positions, states) -> deliveries.
  *
- * Precedence per listener: broadcast > channel > group > proximity. A listener receives a frame at most once,
+ * Precedence per listener: broadcast > channel > call > group > proximity. A listener receives a frame at most once,
  * except spectators who get their own SPECTATE copy.
  */
 class Router(
@@ -53,6 +53,7 @@ class Router(
             speaker.broadcast -> planBroadcast(frame)
             packet.channel && speaker.activeChannel != null && speaker.activeChannel in speaker.channels ->
                 planChannel(frame)
+            speaker.callPeer != null -> frame.plan(speaker.callPeer, VoiceCategory.GROUP, 1f)
             else -> {
                 planGroup(frame)
                 if (proximityApplies(frame)) planProximity(frame)

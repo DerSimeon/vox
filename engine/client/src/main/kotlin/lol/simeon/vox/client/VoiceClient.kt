@@ -7,6 +7,7 @@ import lol.simeon.vox.core.audio.OpusEncoder
 import lol.simeon.vox.core.audio.Resampler
 import lol.simeon.vox.core.audio.VoiceActivityDetector
 import lol.simeon.vox.core.protocol.ByeReason
+import lol.simeon.vox.core.protocol.CallPhase
 import lol.simeon.vox.core.protocol.ControlMessage
 import lol.simeon.vox.core.protocol.Direction
 import lol.simeon.vox.core.protocol.PacketCodec
@@ -60,6 +61,16 @@ class VoiceClient(
 
     @Volatile
     var rttMs: Int = -1
+        private set
+
+    /** This client's 1:1 call. */
+    @Volatile
+    var call: ControlMessage.CallState = NO_CALL
+        private set
+
+    /** Latest look of the call peer; null until the first update of an active call. */
+    @Volatile
+    var callAvatar: ControlMessage.CallAvatar? = null
         private set
 
     // ---- user controls (any thread) ----
@@ -188,6 +199,8 @@ class VoiceClient(
                 is ControlMessage.ServerInfo -> connect(m)
                 is ControlMessage.Notice -> emit(ClientEvent.Notice(m.level, m.text))
                 is ControlMessage.Disconnect -> doDisconnect(m.reason)
+                is ControlMessage.CallState -> { call = m; callAvatar = null }
+                is ControlMessage.CallAvatar -> if (call.phase == CallPhase.ACTIVE) callAvatar = m
                 else -> if (roster.apply(m)) emit(ClientEvent.RosterChanged)
             }
         }
@@ -226,6 +239,8 @@ class VoiceClient(
         activeSpeakers.forEach { output.stop(it) }
         activeSpeakers.clear()
         roster.clear()
+        call = NO_CALL
+        callAvatar = null
         if (transmitting) { transmitting = false; emit(ClientEvent.Transmitting(false)) }
         if (state != ConnectionState.DISCONNECTED) {
             setState(ConnectionState.DISCONNECTED)
@@ -394,6 +409,7 @@ class VoiceClient(
     }
 
     private companion object {
+        val NO_CALL = ControlMessage.CallState(CallPhase.IDLE, null)
         const val STREAM_EVICT_MS = 30_000L
     }
 }

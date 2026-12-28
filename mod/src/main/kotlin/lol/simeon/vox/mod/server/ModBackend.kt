@@ -52,7 +52,7 @@ class ModBackend(
 
     private fun resolve(player: ServerPlayer, key: String): Boolean = when {
         key == VoxPermissions.TALK || key == VoxPermissions.LISTEN || key == VoxPermissions.WHISPER -> true
-        key == VoxPermissions.GROUP_CREATE || key == VoxPermissions.GROUP_JOIN -> true
+        key == VoxPermissions.GROUP_CREATE || key == VoxPermissions.GROUP_JOIN || key == VoxPermissions.CALL -> true
         key.startsWith(VoxPermissions.CHANNEL_PREFIX) -> true
         key.startsWith("vox.") -> isAdmin(player)
         // Channel definitions may reference arbitrary keys; treat anything unknown as admin-only.

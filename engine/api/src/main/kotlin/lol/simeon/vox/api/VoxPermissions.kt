@@ -7,6 +7,7 @@ object VoxPermissions {
     const val WHISPER = "vox.whisper"
     const val GROUP_CREATE = "vox.group.create"
     const val GROUP_JOIN = "vox.group.join"
+    const val CALL = "vox.call"
     const val CHANNEL_PREFIX = "vox.channel."
     const val GLOBAL_TALK = "vox.global"
     const val ADMIN = "vox.admin"

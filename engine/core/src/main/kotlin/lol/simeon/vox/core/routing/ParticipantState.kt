@@ -22,6 +22,8 @@ data class ParticipantState(
     val channels: Set<ChannelId> = emptySet(),
     /** Channel that receives voice when the CHANNEL flag is set on a frame. */
     val activeChannel: ChannelId? = null,
+    /** In a 1:1 call with this participant: they hear this speaker, nobody nearby does. */
+    val callPeer: ParticipantId? = null,
     /** Web/admin: listen through this participant's ears. */
     val spectating: ParticipantId? = null,
     /** Web/admin: everything said goes to everyone (GLOBAL). */

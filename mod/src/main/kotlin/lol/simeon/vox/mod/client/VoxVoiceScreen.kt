@@ -310,6 +310,8 @@ class VoxVoiceScreen(private val parent: Screen?) : Screen(Component.translatabl
             "N" to I18n.get("key.vox.deafen"),
             "G" to I18n.get("key.vox.group_talk"),
             "K" to I18n.get("key.vox.voice_menu"),
+            VoxClientHost.answerKeyName to I18n.get("key.vox.answer_call"),
+            VoxClientHost.hangUpKeyName to I18n.get("key.vox.hang_up"),
         )
         keys.forEachIndexed { i, (key, desc) ->
             val ky = y + 14 + i * 13

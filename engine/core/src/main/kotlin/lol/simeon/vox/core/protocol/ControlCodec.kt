@@ -21,6 +21,11 @@ import lol.simeon.vox.core.protocol.ControlMessage.ChannelJoin
 import lol.simeon.vox.core.protocol.ControlMessage.ChannelLeave
 import lol.simeon.vox.core.protocol.ControlMessage.ChannelSelect
 import lol.simeon.vox.core.protocol.ControlMessage.SetLocalVolume
+import lol.simeon.vox.core.protocol.ControlMessage.CallState
+import lol.simeon.vox.core.protocol.ControlMessage.CallAvatar
+import lol.simeon.vox.core.protocol.ControlMessage.CallStart
+import lol.simeon.vox.core.protocol.ControlMessage.CallAccept
+import lol.simeon.vox.core.protocol.ControlMessage.CallEnd
 import lol.simeon.vox.core.protocol.ControlMessage.WebSpectate
 import lol.simeon.vox.core.protocol.ControlMessage.WebVirtualPosition
 import lol.simeon.vox.core.protocol.ControlMessage.WebBroadcast
@@ -33,6 +38,8 @@ import java.util.UUID
  */
 object ControlCodec {
     const val MAX_SIZE = 32 * 1024
+    private const val MAX_AVATAR_ITEMS = 6
+    private const val MAX_ITEM_ID = 256
 
     fun encode(m: ControlMessage): ByteArray {
         val b = ByteBuffer.allocate(MAX_SIZE)
@@ -87,6 +94,15 @@ object ControlCodec {
             is ChannelLeave -> b.putString(m.channel.value)
             is SetLocalVolume -> b.putInt(m.speaker.value).putFloat(m.gain)
             is ChannelSelect -> b.putOptional(m.channel) { putString(it.value) }
+            is CallState -> b.put(m.phase.id.toByte()).putOptional(m.peer) { putInt(it.value) }
+            is CallAvatar -> {
+                b.putFloat(m.headYaw).putFloat(m.pitch).putFloat(m.walkSpeed).putBool(m.crouching)
+                b.putInt(m.skyColor).putInt(m.fogColor)
+                b.putShort(m.equipment.size.toShort())
+                m.equipment.forEach { b.putString(it) }
+            }
+            is CallStart -> b.putInt(m.target.value)
+            CallAccept, CallEnd -> Unit
             is WebSpectate -> b.putOptional(m.target) { putUuid(it) }
             is WebVirtualPosition -> b.putString(m.world).putDouble(m.x).putDouble(m.y).putDouble(m.z)
             is WebBroadcast -> b.putBool(m.enabled)
@@ -146,6 +162,8 @@ object ControlCodec {
                 10 -> CategoryList(
                     List(b.getShort().toInt() and 0xFFFF) { CategoryInfo(b.get().toInt() and 0xFF, b.getString(), b.getString()) },
                 )
+                11 -> CallState(CallPhase.fromId(b.get().toInt()), b.getOptional { ParticipantId(getInt()) })
+                12 -> b.getAvatar()
                 32 -> ClientHello(b.getShort().toInt() and 0xFFFF, b.getString())
                 33 -> GroupCreate(b.getString(), b.getOptional { getString() }, b.getBool())
                 34 -> GroupJoin(GroupId(b.getInt()), b.getOptional { getString() })
@@ -154,6 +172,9 @@ object ControlCodec {
                 37 -> ChannelLeave(ChannelId(b.getString()))
                 38 -> SetLocalVolume(ParticipantId(b.getInt()), b.getFloat())
                 39 -> ChannelSelect(b.getOptional { ChannelId(getString()) })
+                40 -> CallStart(ParticipantId(b.getInt()))
+                41 -> CallAccept
+                42 -> CallEnd
                 64 -> WebSpectate(b.getOptional { getUuid() })
                 65 -> WebVirtualPosition(b.getString(), b.getDouble(), b.getDouble(), b.getDouble())
                 66 -> WebBroadcast(b.getBool())
@@ -163,6 +184,20 @@ object ControlCodec {
             throw ProtocolException("Truncated control message")
         }
     }
+
+    /** Relayed from another player's client, so everything is bounds-checked here. */
+    private fun ByteBuffer.getAvatar() = CallAvatar(
+        headYaw = getFinite(),
+        pitch = getFinite(),
+        walkSpeed = getFinite(),
+        crouching = getBool(),
+        skyColor = getInt(),
+        fogColor = getInt(),
+        equipment = (getShort().toInt() and 0xFFFF).let { count ->
+            if (count > MAX_AVATAR_ITEMS) throw ProtocolException("Too many avatar items: $count")
+            List(count) { getString().also { if (it.length > MAX_ITEM_ID) throw ProtocolException("Item id too long") } }
+        },
+    )
 
     // ---- primitives ------------------------------------------------------------------------------------
 
@@ -182,6 +217,8 @@ object ControlCodec {
 
     private fun ByteBuffer.putBool(v: Boolean): ByteBuffer = put(if (v) 1 else 0)
     private fun ByteBuffer.getBool(): Boolean = get().toInt() != 0
+
+    private fun ByteBuffer.getFinite(): Float = getFloat().also { if (!it.isFinite()) throw ProtocolException("Bad number") }
 
     private fun ByteBuffer.putUuid(u: UUID): ByteBuffer = putLong(u.mostSignificantBits).putLong(u.leastSignificantBits)
     private fun ByteBuffer.getUuid(): UUID = UUID(getLong(), getLong())

@@ -5,6 +5,7 @@ import lol.simeon.vox.core.audio.JitterBuffer
 import lol.simeon.vox.core.audio.OpusDecoder
 import lol.simeon.vox.core.protocol.Protocol
 import lol.simeon.vox.core.protocol.VoicePacket
+import kotlin.math.abs
 
 /** Receive side of one remote speaker: jitter buffer + decoder + last known spatial parameters. */
 class SpeakerStream(
@@ -20,6 +21,11 @@ class SpeakerStream(
 
     @Volatile
     var lastPacketAt: Long = 0
+        private set
+
+    /** Peak of the last decoded frame, 0..1. */
+    @Volatile
+    var level: Float = 0f
         private set
 
     val active: Boolean get() = jitter.isActive
@@ -38,7 +44,7 @@ class SpeakerStream(
         is JitterBuffer.Pull.Frame -> pcm.also { decoder.decode(p.data, it) }
         is JitterBuffer.Pull.Lost -> pcm.also { decoder.decode(p.fecSource, it, fec = p.fecSource != null) }
         JitterBuffer.Pull.Idle -> null
-    }
+    }.also { frame -> level = (frame?.maxOf { abs(it.toInt()) } ?: 0) / 32768f }
 
     override fun close() = decoder.close()
 }

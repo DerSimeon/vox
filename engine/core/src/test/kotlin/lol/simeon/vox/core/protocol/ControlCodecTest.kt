@@ -11,6 +11,11 @@ import kotlin.test.assertFailsWith
 class ControlCodecTest {
     private val uuid = UUID.randomUUID()
 
+    private val avatar = ControlMessage.CallAvatar(
+        headYaw = -20f, pitch = 45f, walkSpeed = 0.5f, crouching = true, skyColor = 0x78A7FF, fogColor = 0xC0D8FF,
+        equipment = listOf("minecraft:iron_helmet", "", "", "", "minecraft:clock", ""),
+    )
+
     private val samples: List<ControlMessage> = listOf(
         ControlMessage.ServerInfo(
             sessionId = 1234,
@@ -46,6 +51,12 @@ class ControlCodecTest {
         ControlMessage.ChannelSelect(ChannelId("staff")),
         ControlMessage.ChannelSelect(null),
         ControlMessage.SetLocalVolume(ParticipantId(9), 0.25f),
+        ControlMessage.CallState(CallPhase.INCOMING, ParticipantId(4)),
+        ControlMessage.CallState(CallPhase.IDLE, null),
+        avatar,
+        ControlMessage.CallStart(ParticipantId(4)),
+        ControlMessage.CallAccept,
+        ControlMessage.CallEnd,
         ControlMessage.WebSpectate(uuid),
         ControlMessage.WebSpectate(null),
         ControlMessage.WebVirtualPosition("minecraft:overworld", 1.5, 64.0, -3.25),
@@ -58,6 +69,16 @@ class ControlCodecTest {
             val decoded = ControlCodec.decode(ControlCodec.encode(m))
             assertEquals(m, decoded, "round trip of ${m::class.simpleName}")
         }
+    }
+
+    @Test
+    fun `hostile avatars are protocol errors`() {
+        val bad = listOf(
+            avatar.copy(pitch = Float.NaN),
+            avatar.copy(equipment = List(7) { "" }),
+            avatar.copy(equipment = listOf("x".repeat(300))),
+        )
+        for (m in bad) assertFailsWith<ProtocolException> { ControlCodec.decode(ControlCodec.encode(m)) }
     }
 
     @Test

@@ -44,6 +44,8 @@ Fabric Language Kotlin / Kotlin for Forge.
 
 * Positional proximity voice (48 blocks, whisper 12), configurable falloff curves.
 * Ad-hoc groups (password, isolated) and admin channels with permission gates.
+* 1:1 calls: `/voxc call <player>` works at any distance and across dimensions. A phone window shows the other
+  player live (skin, armor, held item, head movement); nobody nearby hears the call. Permission: `vox.call`.
 * Block dampening computed server-side from a material table (`/vox occlusion …`), Paper-controllable.
 * Moderation: server mutes, per-pair volumes, admin spectate, events + `VoxApi` for addons (recording, custom
   audio sources such as radios).
@@ -71,7 +73,7 @@ Paper: add `depend: [Vox]` (`plugin.yml`) or a `Vox` server dependency (`paper-p
 
 ## Keys (client)
 
-`V` push to talk · `B` whisper (hold together with `V`) · `M` mute microphone · `G` group-only talk · `N` deafen · `K` voice menu. Rebind under *Vox Voice Chat*.
+`V` push to talk · `B` whisper (hold together with `V`) · `M` mute microphone · `G` group-only talk · `N` deafen · `K` voice menu · `Y` answer call · `H` hang up or decline. Rebind under *Vox Voice Chat*.
 
 ## License
 

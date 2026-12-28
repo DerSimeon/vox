@@ -12,12 +12,17 @@ import lol.simeon.vox.client.TalkTarget
 import lol.simeon.vox.client.UdpClientTransport
 import lol.simeon.vox.client.VoiceClient
 import lol.simeon.vox.core.audio.OpusCodecs
+import lol.simeon.vox.core.protocol.CallPhase
+import lol.simeon.vox.core.protocol.ControlMessage
 import lol.simeon.vox.mod.VoxMod
 import lol.simeon.vox.mod.api.VoxClientApi
 import lol.simeon.vox.mod.client.audio.OpenAlCapture
 import lol.simeon.vox.mod.client.audio.OpenAlOutput
+import lol.simeon.vox.mod.client.call.CallCamera
+import lol.simeon.vox.mod.client.call.CallWindow
 import lol.simeon.vox.mod.config.ConfigFiles
 import lol.simeon.vox.mod.config.VoxClientConfig
+import net.minecraft.client.Camera
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
@@ -42,6 +47,11 @@ object VoxClientHost {
     private val groupTalk = key("group_talk", InputConstants.KEY_G)
     private val deafen = key("deafen", InputConstants.KEY_N)
     private val voiceMenu = key("voice_menu", InputConstants.KEY_K)
+    private val answerCall = key("answer_call", InputConstants.KEY_Y)
+    private val hangUp = key("hang_up", InputConstants.KEY_H)
+
+    val answerKeyName: String get() = answerCall.translatedKeyMessage.string
+    val hangUpKeyName: String get() = hangUp.translatedKeyMessage.string
 
     private var lastAnnounceAt = 0L
     private var announceAttempts = 0
@@ -68,11 +78,11 @@ object VoxClientHost {
         openMicrophone()
         client.start()
 
-        for (k in listOf(pushToTalk, whisper, mute, groupTalk, deafen, voiceMenu)) KeyMappingRegistry.register(k)
+        for (k in listOf(pushToTalk, whisper, mute, groupTalk, deafen, voiceMenu, answerCall, hangUp)) KeyMappingRegistry.register(k)
 
         ClientControlChannel.register { client.handleControl(it) }
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register { announceAttempts = 0; lastAnnounceAt = 0 }
-        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register { client.disconnect("left server") }
+        ClientPlayerEvent.CLIENT_PLAYER_QUIT.register { client.disconnect("left server"); CallWindow.reset() }
         ClientTickEvent.CLIENT_POST.register { onTick(it) }
         ClientGuiEvent.RENDER_HUD.register { graphics, _ -> VoxHud.render(graphics) }
         VoxClientCommands.registerEvent()
@@ -109,6 +119,20 @@ object VoxClientHost {
         ConfigFiles.saveClient(Platform.getConfigFolder(), updated)
     }
 
+    /** Shows the call peer what the local player looks like right now. */
+    fun sendAvatar(mc: Minecraft) {
+        val player = mc.player ?: return
+        ClientControlChannel.sendToServer(CallCamera.capture(player, camera(mc)))
+    }
+
+    private fun camera(mc: Minecraft): Camera {
+        //? if >=26.1 {
+        return mc.gameRenderer.mainCamera()
+        //?} else {
+        /*return mc.gameRenderer.getMainCamera()
+        *///?}
+    }
+
     private fun onTick(mc: Minecraft) {
         if (mc.player == null) return
         client.pushToTalkPressed = pushToTalk.isDown
@@ -121,12 +145,13 @@ object VoxClientHost {
             client.talkTarget = if (client.talkTarget == TalkTarget.GROUP_ONLY) TalkTarget.PROXIMITY else TalkTarget.GROUP_ONLY
         }
 
+        val phase = client.call.phase
+        while (answerCall.consumeClick()) if (phase == CallPhase.INCOMING) ClientControlChannel.sendToServer(ControlMessage.CallAccept)
+        while (hangUp.consumeClick()) if (phase != CallPhase.IDLE) ClientControlChannel.sendToServer(ControlMessage.CallEnd)
+        CallWindow.tick(mc)
+
         // Listener follows the camera so panning matches what the player sees.
-        //? if >=26.1 {
-        val camera = mc.gameRenderer.mainCamera()
-        //?} else {
-        /*val camera = mc.gameRenderer.getMainCamera()
-        *///?}
+        val camera = camera(mc)
         val pos = camera.position()
         val rot = camera.rotation()
         val forward = Vector3f(0f, 0f, 1f).rotate(rot)

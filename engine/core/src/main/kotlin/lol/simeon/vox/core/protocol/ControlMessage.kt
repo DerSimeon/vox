@@ -96,6 +96,30 @@ sealed interface ControlMessage {
         override val id get() = 10
     }
 
+    /** The receiver's own 1:1 call. [peer] is null when [phase] is IDLE. */
+    data class CallState(val phase: CallPhase, val peer: ParticipantId?) : ControlMessage {
+        override val id get() = 11
+    }
+
+    /**
+     * How a caller looks right now. Sent by the client a few times per second during a call and relayed
+     * unchanged to the peer, who draws it; the only message that travels in both directions.
+     */
+    data class CallAvatar(
+        /** Head rotation relative to the body, degrees. */
+        val headYaw: Float,
+        val pitch: Float,
+        val walkSpeed: Float,
+        val crouching: Boolean,
+        /** Backdrop gradient (RGB), taken from the sky and fog around the player. */
+        val skyColor: Int,
+        val fogColor: Int,
+        /** Item ids: head, chest, legs, feet, main hand, off hand. Empty string = nothing. */
+        val equipment: List<String>,
+    ) : ControlMessage {
+        override val id get() = 12
+    }
+
     // ---- client -> server ------------------------------------------------------------------------------
 
     data class ClientHello(val protocolVersion: Int, val clientVersion: String) : ControlMessage {
@@ -130,6 +154,19 @@ sealed interface ControlMessage {
     /** Client-side per-speaker volume; mirrored to the server so it applies to web spectators too. */
     data class SetLocalVolume(val speaker: ParticipantId, val gain: Float) : ControlMessage {
         override val id get() = 38
+    }
+
+    data class CallStart(val target: ParticipantId) : ControlMessage {
+        override val id get() = 40
+    }
+
+    data object CallAccept : ControlMessage {
+        override val id get() = 41
+    }
+
+    /** Hang up, cancel or decline. */
+    data object CallEnd : ControlMessage {
+        override val id get() = 42
     }
 
     // ---- web client only ---------------------------------------------------------------------------------

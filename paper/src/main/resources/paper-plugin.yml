@@ -25,6 +25,9 @@ permissions:
     default: true
   vox.group.join:
     default: true
+  vox.call:
+    description: May call other players
+    default: true
   vox.global:
     description: Broadcast to everyone
     default: op

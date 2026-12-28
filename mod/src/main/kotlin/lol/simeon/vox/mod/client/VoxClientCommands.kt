@@ -75,6 +75,18 @@ object VoxClientCommands {
                         ),
                     ),
                 )
+                .then(
+                    literal("call").then(
+                        argument("player", StringArgumentType.word())
+                            .suggests { _, builder ->
+                                callable().forEach { builder.suggest(it.name) }
+                                builder.buildFuture()
+                            }
+                            .executes { call(it) },
+                    ),
+                )
+                .then(literal("accept").executes { send(it, ControlMessage.CallAccept) })
+                .then(literal("hangup").executes { send(it, ControlMessage.CallEnd) })
                 .then(literal("mute").executes { toggleMute(it) }),
         )
     }
@@ -166,6 +178,14 @@ object VoxClientCommands {
         VoxClientHost.saveConfig(cfg.copy(localVolumes = cfg.localVolumes + (key to gain)))
         reply(ctx, "$name volume $gain")
         return 1
+    }
+
+    private fun callable() = client.roster.participants.filter { it.player != null }
+
+    private fun call(ctx: CommandContext<ClientCommandSourceStack>): Int {
+        val name = StringArgumentType.getString(ctx, "player")
+        val target = callable().firstOrNull { it.name.equals(name, ignoreCase = true) } ?: return fail(ctx, "Unknown player $name")
+        return send(ctx, ControlMessage.CallStart(target.participant))
     }
 
     private fun toggleMute(ctx: CommandContext<ClientCommandSourceStack>): Int {

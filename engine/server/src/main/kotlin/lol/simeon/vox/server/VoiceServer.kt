@@ -69,6 +69,7 @@ class VoiceServer(
     private val customCategories = ConcurrentHashMap<String, CategoryInfo>()
     private val random = SecureRandom()
     private val control = ControlHandler(this)
+    internal val calls = CallManager(this) { clock.millis() }
 
     private var tickHandle: AutoCloseable? = null
     private var sourceHandle: AutoCloseable? = null
@@ -143,6 +144,7 @@ class VoiceServer(
 
     fun removeParticipant(id: ParticipantId) {
         executor.execute {
+            calls.end(id)
             val state = synchronized(participants) { participants.remove(id) } ?: return@execute
             sessions.remove(id)?.let { s ->
                 sessionsById.remove(s.sessionId)
@@ -426,6 +428,7 @@ class VoiceServer(
         // Fresh key + session before the outbound sequence (part of the GCM nonce) can wrap; the client
         // reconnects on any new ServerInfo.
         for (id in sessions.values.filter { it.codec.needsRekey }.map { it.participant }) sendControl(id, openSession(id))
+        calls.tick()
         occlusion?.prune()
     }
 
