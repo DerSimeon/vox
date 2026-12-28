@@ -10,11 +10,30 @@ that is tested without Minecraft.
 | `mod/` | Client + server mod (Architectury API for events, loader-native networking) | Fabric & NeoForge, Minecraft 1.21.11, 26.2 and 26.3 |
 | `paper/` | Server-side plugin (players still need the client mod), Folia-safe, commands via Polyglot | Paper/Folia 1.21.11, 26.2 and 26.3 |
 
+## Install
+
+Every player needs the client mod; the server needs either the mod or the Paper plugin. Download the jar for your
+Minecraft version from [Releases](https://github.com/DerSimeon/vox/releases).
+
+| Where | Vox jar | Also required |
+|---|---|---|
+| Fabric client or server | `vox-fabric-…` | [Fabric API](https://modrinth.com/mod/fabric-api), [Architectury API](https://modrinth.com/mod/architectury-api) |
+| NeoForge client or server | `vox-neoforge-…` | [Architectury API](https://modrinth.com/mod/architectury-api) |
+| Paper/Folia server | `vox-paper-…` | nothing |
+
+1. Put the jars into `mods/` (Fabric, NeoForge) or `plugins/` (Paper, Folia) and restart.
+2. **Open UDP port `24454` on the server** (firewall, router, hosting panel). Voice does not use the Minecraft port:
+   if this one is closed, players can join but the overlay shows *Voice: unreachable*.
+3. Join and hold `V` to talk.
+
+The port is `port` in `vox-server.json`. The web bridge is off by default and needs
+[its own ports](docs/signaling.md#server-configuration-vox-serverjson--web).
+
 ## Build
 
 ```bash
 ./gradlew -p engine check        # engine tests + detekt
-cd mod && ./gradlew buildAll     # mod jars -> mod/build/libs/0.1.1/
+cd mod && ./gradlew buildAll     # mod jars -> mod/build/libs/0.1.2/
 cd paper && ./gradlew buildAll   # plugin jars -> paper/versions/*/build/libs/
 ```
 
@@ -43,7 +62,7 @@ Configuration lives in `config/vox-server.json` (mods) / `plugins/Vox/vox-server
 from Vox itself.
 
 ```kotlin
-compileOnly("lol.simeon.vox:vox-api:0.1.1")
+compileOnly("lol.simeon.vox:vox-api:0.1.2")
 ```
 
 Paper: add `depend: [Vox]` (`plugin.yml`) or a `Vox` server dependency (`paper-plugin.yml`), then
@@ -52,8 +71,8 @@ Paper: add `depend: [Vox]` (`plugin.yml`) or a `Vox` server dependency (`paper-p
 
 ## Keys (client)
 
-`V` push to talk · `B` whisper · `M` mute microphone · `G` group-only talk. Rebind under *Vox Voice Chat*.
+`V` push to talk · `B` whisper (hold together with `V`) · `M` mute microphone · `G` group-only talk · `N` deafen · `K` voice menu. Rebind under *Vox Voice Chat*.
 
 ## License
 
-MIT.
+MIT. Bundled third-party software: [licenses/THIRD-PARTY.md](licenses/THIRD-PARTY.md).
