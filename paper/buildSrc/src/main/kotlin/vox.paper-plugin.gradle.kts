@@ -67,6 +67,7 @@ tasks {
     named<ShadowJar>("shadowJar") {
         archiveClassifier.set("")
         configurations = listOf(shade)
+        from(rootProject.files("../LICENSE", "../licenses")) { into("META-INF/licenses") }
         // Kotlin (+reflect, used by Polyglot) cannot be relocated: kotlin-reflect resolves built-ins by their
         // original names. Not needed either: paper-plugin.yml plugins get an isolated classpath, so a bundled
         // stdlib never clashes with other plugins. opus4j is not relocated because of JNI symbol names.

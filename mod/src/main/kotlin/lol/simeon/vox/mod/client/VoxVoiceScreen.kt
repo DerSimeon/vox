@@ -214,7 +214,7 @@ class VoxVoiceScreen(private val parent: Screen?) : Screen(Component.translatabl
     }
 
     private fun field(x: Int, y: Int, w: Int, hintKey: String, max: Int): EditBox {
-        val box = EditBox(font, x + 4, y + 2, w - 8, 14, Component.translatable(hintKey))
+        val box = EditBox(font, x + 4, y + 5, w - 8, 10, Component.translatable(hintKey))
         box.setHint(Component.translatable(hintKey))
         box.setMaxLength(max)
         box.setBordered(false)
@@ -253,7 +253,8 @@ class VoxVoiceScreen(private val parent: Screen?) : Screen(Component.translatabl
         val footerY = py + ph - PAD - 20 + 6
         val connected = client.state == ConnectionState.CONNECTED
         p.fill(px + PAD, footerY + 2, 4, 4, if (connected) VoxTheme.OK else VoxTheme.WARN)
-        val state = if (connected) "${client.roster.participants.size} online, ${client.rttMs} ms" else I18n.get("vox.screen.not_connected")
+        val online = client.roster.participants.size + 1 // the server leaves you out of your own roster
+        val state = if (connected) "$online online, ${client.rttMs} ms" else I18n.get("vox.screen.not_connected")
         p.text(state, px + PAD + 8, footerY, VoxTheme.TEXT_DIM)
     }
 

@@ -9,7 +9,7 @@ displayName = "${name}"
 version = "${version}"
 authors = "Simeon"
 displayURL = "https://github.com/dersimeon/vox"
-logoFile = "assets/vox/icon.png"
+${iconKey} = "assets/vox/icon.png"
 description = "Proximity voice chat with groups, channels, block dampening and a web admin bridge."
 
 [[dependencies.${id}]]

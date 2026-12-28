@@ -68,4 +68,4 @@ participant; `WebBroadcast(true)` talk to everyone (category GLOBAL, needs `vox.
 
 Open TCP `port` and UDP `udpPortMin..udpPortMax` on the firewall. On first enable the server downloads
 `webrtc-java` and the natives for its platform (~10 MB) from Maven Central into `vox-web-libs/` (mods) or
-`plugins/Vox/web-libs/` (Paper), verifying SHA-1 checksums.
+`plugins/Vox/web-libs/` (Paper), verifying SHA-256 checksums.

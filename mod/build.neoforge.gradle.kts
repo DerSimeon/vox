@@ -68,6 +68,8 @@ tasks {
             "name" to sc.properties.get<String>("mod.name"),
             "version" to sc.properties.get<String>("mod.version"),
             "minecraft" to sc.properties.get<String>("mod.mc_compat"),
+            // NeoForge 26.3 shows players a warning screen for the old logoFile property
+            "iconKey" to if (sc.current.parsed >= "26.3") "iconFile" else "logoFile",
         )
         inputs.properties(props)
         filesMatching("META-INF/neoforge.mods.toml") { expand(props) }

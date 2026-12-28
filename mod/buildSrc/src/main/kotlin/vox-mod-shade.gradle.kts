@@ -19,6 +19,7 @@ configurations.named("implementation") { extendsFrom(shade) }
 
 tasks.withType<ShadowJar>().configureEach {
     configurations = listOf(shade)
+    from(rootProject.files("../LICENSE", "../licenses")) { into("META-INF/licenses") }
     relocate("kotlin", "lol.simeon.vox.shaded.kotlin")
     relocate("io.github.jaredmdobson.concentus", "lol.simeon.vox.shaded.concentus")
     // opus4j is deliberately NOT relocated: its JNI symbols are derived from the original class names.
