@@ -33,7 +33,7 @@ The port is `port` in `vox-server.json`. The web bridge is off by default and ne
 
 ```bash
 ./gradlew -p engine check        # engine tests + detekt
-cd mod && ./gradlew buildAll     # mod jars -> mod/build/libs/0.1.2/
+cd mod && ./gradlew buildAll     # mod jars -> mod/build/libs/0.1.3/
 cd paper && ./gradlew buildAll   # plugin jars -> paper/versions/*/build/libs/
 ```
 
@@ -64,7 +64,7 @@ Configuration lives in `config/vox-server.json` (mods) / `plugins/Vox/vox-server
 from Vox itself.
 
 ```kotlin
-compileOnly("lol.simeon.vox:vox-api:0.1.2")
+compileOnly("lol.simeon.vox:vox-api:0.1.3")
 ```
 
 Paper: add `depend: [Vox]` (`plugin.yml`) or a `Vox` server dependency (`paper-plugin.yml`), then
