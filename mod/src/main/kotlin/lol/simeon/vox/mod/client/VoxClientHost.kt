@@ -2,6 +2,7 @@ package lol.simeon.vox.mod.client
 
 import com.mojang.blaze3d.platform.InputConstants
 import dev.architectury.event.events.client.ClientGuiEvent
+import dev.architectury.event.events.client.ClientLifecycleEvent
 import dev.architectury.event.events.client.ClientPlayerEvent
 import dev.architectury.event.events.client.ClientTickEvent
 import dev.architectury.platform.Platform
@@ -83,6 +84,8 @@ object VoxClientHost {
         ClientControlChannel.register { client.handleControl(it) }
         ClientPlayerEvent.CLIENT_PLAYER_JOIN.register { announceAttempts = 0; lastAnnounceAt = 0 }
         ClientPlayerEvent.CLIENT_PLAYER_QUIT.register { client.disconnect("left server"); CallWindow.reset() }
+        // Open OpenAL devices crash the process on exit with the OpenAL version of 1.21.11.
+        ClientLifecycleEvent.CLIENT_STOPPING.register { client.close() }
         ClientTickEvent.CLIENT_POST.register { onTick(it) }
         ClientGuiEvent.RENDER_HUD.register { graphics, _ -> VoxHud.render(graphics) }
         VoxClientCommands.registerEvent()

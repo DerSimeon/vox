@@ -138,20 +138,21 @@ class VoiceClient(
 
     /** Swap the playback device; the old output is closed on the audio thread once speakers are stopped. */
     fun replaceOutput(next: AudioOutput) {
-        val swap = Runnable {
+        onAudioThread {
             val old = output
             activeSpeakers.forEach { old.stop(it) }
             activeSpeakers.clear()
             output = next
             runCatching { old.close() }
         }
-        scheduler?.execute(swap) ?: swap.run()
     }
 
     /** Attach a microphone (may be swapped at runtime when the user changes devices). */
     fun setCapture(capture: AudioCapture?) {
-        this.capture?.stop()
+        val old = this.capture
+        old?.stop()
         this.capture = capture
+        if (old != null && old !== capture) onAudioThread { runCatching { old.close() } }
         resampler = capture?.let { if (it.sampleRate == Protocol.SAMPLE_RATE) null else Resampler(it.sampleRate, Protocol.SAMPLE_RATE) }
         pendingCount = 0
         capture?.start()
@@ -169,15 +170,25 @@ class VoiceClient(
     }
 
     fun disconnect(reason: String = "disconnected") {
-        scheduler?.execute { doDisconnect(reason) } ?: doDisconnect(reason)
+        onAudioThread { doDisconnect(reason) }
     }
 
+    /** Leaves the session and releases the audio devices; waits for it, as the process may exit right after. */
     override fun close() {
         tickHandle?.cancel(false)
-        scheduler?.shutdownNow()
-        doDisconnect("closed")
-        capture?.close()
-        output.close()
+        onAudioThread {
+            doDisconnect("closed")
+            runCatching { capture?.close() }
+            capture = null
+            runCatching { output.close() }
+        }
+        scheduler?.shutdown()
+        scheduler?.awaitTermination(CLOSE_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+    }
+
+    /** Audio devices belong to the audio thread (OpenAL contexts are thread local). Ignored after [close]. */
+    private fun onAudioThread(task: () -> Unit) {
+        if (scheduler == null) task() else if (!scheduler.isShutdown) scheduler.execute(task)
     }
 
     // ---- tick ---------------------------------------------------------------------------------------------------
@@ -411,5 +422,6 @@ class VoiceClient(
     private companion object {
         val NO_CALL = ControlMessage.CallState(CallPhase.IDLE, null)
         const val STREAM_EVICT_MS = 30_000L
+        const val CLOSE_TIMEOUT_MS = 2_000L
     }
 }
