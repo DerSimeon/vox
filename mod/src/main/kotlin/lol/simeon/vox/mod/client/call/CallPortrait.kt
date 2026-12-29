@@ -17,6 +17,7 @@ import org.joml.Vector3f
 import java.util.UUID
 import kotlin.math.PI
 import kotlin.math.exp
+import kotlin.math.sqrt
 
 /**
  * Live picture of a call peer. The peer may be in another world, so this draws a stand-in player that is never
@@ -28,6 +29,7 @@ class CallPortrait(private val level: ClientLevel, private val uuid: UUID, name:
     private var equipment: List<String> = emptyList()
     private var headYaw = 0f
     private var pitch = 0f
+    private var nod = 0f
     private var walkSpeed = 0f
     private var walkPos = 0f
     private var lastFrame = VoxTheme.now()
@@ -39,11 +41,11 @@ class CallPortrait(private val level: ClientLevel, private val uuid: UUID, name:
         val sky = avatar?.let { VoxTheme.withAlpha(it.skyColor, 1.0) } ?: VoxTheme.SURFACE
         val fog = avatar?.let { VoxTheme.withAlpha(it.fogColor, 1.0) } ?: VoxTheme.PANEL_LIGHT
         p.gradient(x, y, w, h, sky, fog)
-        animate(avatar)
+        animate(avatar, voice)
         avatar?.let { wear(it.equipment) }
         standIn.pose = if (avatar?.crouching == true) Pose.CROUCHING else Pose.STANDING
 
-        val state = renderState(voice)
+        val state = renderState()
         val upright = Quaternionf().rotateZ(PI.toFloat())
         val center = Vector3f(0f, FOCUS_HEIGHT, 0f)
         //? if >=26.1 {
@@ -53,7 +55,7 @@ class CallPortrait(private val level: ClientLevel, private val uuid: UUID, name:
         *///?}
     }
 
-    private fun renderState(voice: Float): AvatarRenderState {
+    private fun renderState(): AvatarRenderState {
         val renderer = Minecraft.getInstance().entityRenderDispatcher.getRenderer(standIn)
         val state = renderer.createRenderState(standIn, 1f) as AvatarRenderState
         state.lightCoords = FULL_BRIGHT // otherwise lit by whatever is at the stand-in's position
@@ -64,7 +66,7 @@ class CallPortrait(private val level: ClientLevel, private val uuid: UUID, name:
         state.ageInTicks = (VoxTheme.now() * TICKS % AGE_WRAP).toFloat()
         state.bodyRot = 180f // facing the viewer
         state.yRot = headYaw
-        state.xRot = pitch - voice.coerceIn(0f, 1f) * TALK_NOD
+        state.xRot = pitch - nod
         state.walkAnimationPos = walkPos
         state.walkAnimationSpeed = walkSpeed
         // A stand-in has no client options, which would hide every outer skin layer.
@@ -79,13 +81,15 @@ class CallPortrait(private val level: ClientLevel, private val uuid: UUID, name:
     }
 
     /** Updates arrive ~10 times per second; glide towards them. */
-    private fun animate(avatar: ControlMessage.CallAvatar?) {
+    private fun animate(avatar: ControlMessage.CallAvatar?, voice: Float) {
         val now = VoxTheme.now()
         val dt = (now - lastFrame).coerceIn(0.0, 0.25)
         lastFrame = now
         val k = (1 - exp(-dt * GLIDE)).toFloat()
         headYaw += ((avatar?.headYaw ?: 0f).coerceIn(-90f, 90f) - headYaw) * k
         pitch += ((avatar?.pitch ?: 0f).coerceIn(-90f, 90f) - pitch) * k
+        // Normal speech peaks far below full scale; the square root keeps it visible.
+        nod += (sqrt(voice.coerceIn(0f, 1f)) * TALK_NOD - nod) * k
         walkSpeed += ((avatar?.walkSpeed ?: 0f).coerceIn(0f, 1f) - walkSpeed) * k
         walkPos += walkSpeed * (dt * TICKS).toFloat()
     }
@@ -106,7 +110,9 @@ class CallPortrait(private val level: ClientLevel, private val uuid: UUID, name:
         const val TICKS = 20.0
         const val AGE_WRAP = 72_000.0
         const val GLIDE = 14.0
-        const val TALK_NOD = 14f
+
+        /** Degrees the head tips back at full loudness. */
+        const val TALK_NOD = 26f
 
         /** Packed sky and block light 15; the constant's class differs between Minecraft versions. */
         const val FULL_BRIGHT = 0xF000F0
